@@ -12,6 +12,8 @@ concurrency:
   group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}-{1}', github.event.pull_request.number, github.event.pull_request.head.sha) || format('ci-{0}', github.sha) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  # Put required PR steps here. Separate PR jobs need an aggregate ci-ok.
+  # Workflow path filters would leave the required check pending.
   ci-ok:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -25,6 +27,8 @@ jobs:
       - run: uv sync --locked
       - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
         with: { extra-args: "--all-files --hook-stage manual" }
+      - name: Check the package against its Python 3.14 minimum
+        run: uv run --locked basedpyright --pythonversion 3.14 src
       - run: uv build
       - run: uv run --locked python scripts/smoke.py
   audit:
